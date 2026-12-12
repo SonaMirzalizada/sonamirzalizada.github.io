@@ -1,0 +1,1574 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Explore The Human Blueprint, a small interactive world-building game."
+    />
+    <title>The Human Blueprint | Sona Mirzalizada</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+
+      .blueprint-main {
+        padding-block: 54px 84px;
+      }
+
+      .blueprint-wrap {
+        width: min(1120px, calc(100% - 64px));
+        margin-inline: auto;
+      }
+
+      .blueprint-hero {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 28px;
+        margin-bottom: 30px;
+      }
+
+      .blueprint-hero .eyebrow {
+        margin-bottom: 14px;
+      }
+
+      .blueprint-hero h1 {
+        font-size: clamp(2.8rem, 6vw, 4.7rem);
+      }
+
+      .blueprint-hero h1 span {
+        color: var(--color-green-dark);
+      }
+
+      .blueprint-hero-note {
+        max-width: 32ch;
+        margin: 0 0 5px;
+        color: var(--color-muted);
+        font-size: 0.92rem;
+        line-height: 1.7;
+      }
+
+      .blueprint-shell {
+        overflow: hidden;
+        border: 1px solid #dfe8d5;
+        border-radius: 20px;
+        background: linear-gradient(145deg, #fff, #f8faf4);
+        box-shadow: 0 22px 54px rgb(34 54 42 / 8%);
+      }
+
+      .start-screen {
+        display: grid;
+        min-height: 500px;
+        grid-template-columns: 1fr 0.92fr;
+        align-items: center;
+        gap: 32px;
+        padding: clamp(26px, 5vw, 58px);
+      }
+
+      .start-copy {
+        max-width: 500px;
+      }
+
+      .scene-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--color-green-dark);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .scene-tag::before {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-green);
+        content: "";
+      }
+
+      .start-copy h2,
+      .final-copy h2 {
+        margin: 16px 0 12px;
+        font-family: var(--font-display);
+        font-size: clamp(1.9rem, 3.5vw, 2.8rem);
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+      }
+
+      .start-copy > p,
+      .final-copy > p {
+        max-width: 48ch;
+        margin: 0;
+        color: var(--color-muted);
+        font-size: 0.96rem;
+        line-height: 1.8;
+      }
+
+      .world-choice {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: 22px 0 24px;
+        padding: 0;
+        border: 0;
+      }
+
+      .world-choice legend {
+        width: 100%;
+        margin-bottom: 10px;
+        color: var(--color-ink);
+        font-size: 0.8rem;
+        font-weight: 700;
+      }
+
+      .theme-choice {
+        display: inline-flex;
+        min-height: 38px;
+        align-items: center;
+        gap: 8px;
+        padding: 0 13px;
+        border: 1px solid var(--color-line);
+        border-radius: 999px;
+        background: #fff;
+        color: var(--color-ink);
+        cursor: pointer;
+        font: 600 0.78rem var(--font-body);
+        transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+      }
+
+      .theme-choice:hover {
+        transform: translateY(-2px);
+      }
+
+      .theme-choice[aria-pressed="true"] {
+        border-color: #9db581;
+        background: #eef4e6;
+      }
+
+      .theme-swatch {
+        width: 13px;
+        height: 13px;
+        border: 1px solid rgb(24 37 31 / 14%);
+        border-radius: 50%;
+        background: #a8bf89;
+      }
+
+      .theme-swatch--fern {
+        background: #c9ef74;
+      }
+
+      .start-button,
+      .collect-button,
+      .restart-button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 20px;
+        border: 1px solid var(--color-green-dark);
+        border-radius: 6px;
+        background: var(--color-green-dark);
+        color: #fff;
+        cursor: pointer;
+        font: 700 0.88rem var(--font-body);
+        transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .start-button:hover,
+      .collect-button:hover,
+      .restart-button:hover {
+        transform: translateY(-2px);
+        background: #36561c;
+        box-shadow: 0 8px 18px rgb(69 107 36 / 18%);
+      }
+
+      .start-button span {
+        color: var(--color-green);
+        font-size: 1.1rem;
+      }
+
+      .start-preview {
+        position: relative;
+        display: grid;
+        min-height: 330px;
+        place-items: center;
+        overflow: hidden;
+        border: 1px solid #dfe8d5;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at 50% 46%, rgb(201 239 116 / 30%) 0 4rem, transparent 4.1rem),
+          linear-gradient(145deg, #f2f6ec, #e6eddf);
+      }
+
+      .start-preview::before,
+      .start-preview::after {
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border: 1px solid rgb(120 156 81 / 24%);
+        border-radius: 38% 62% 55% 45%;
+        content: "";
+        transform: rotate(28deg);
+      }
+
+      .start-preview::after {
+        width: 245px;
+        height: 245px;
+        border-style: dashed;
+        opacity: 0.6;
+        transform: rotate(-24deg);
+      }
+
+      .preview-seed {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        width: 94px;
+        height: 110px;
+        place-items: center;
+        border: 1px solid #bdd0a9;
+        border-radius: 48% 52% 42% 42%;
+        background: linear-gradient(145deg, #fff, #e7efdc);
+        box-shadow: 0 18px 34px rgb(34 54 42 / 12%);
+        transform: rotate(-8deg);
+      }
+
+      .preview-seed svg {
+        width: 46px;
+        height: 46px;
+        fill: none;
+        stroke: var(--color-green-dark);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.2;
+      }
+
+      .game-screen {
+        padding: clamp(16px, 3vw, 30px);
+      }
+
+      .game-hud {
+        display: grid;
+        grid-template-columns: auto minmax(120px, 1fr) auto;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 16px;
+      }
+
+      .progress-copy {
+        display: grid;
+        gap: 2px;
+      }
+
+      .progress-copy span {
+        color: var(--color-muted);
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .progress-copy strong,
+      .fragment-count {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 0.94rem;
+      }
+
+      .progress-track {
+        height: 10px;
+        overflow: hidden;
+        border: 1px solid #dfe8d5;
+        border-radius: 999px;
+        background: #edf2e8;
+      }
+
+      .progress-fill {
+        display: block;
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #789c51, #c9ef74);
+        transition: width 420ms ease;
+      }
+
+      .fragment-count {
+        white-space: nowrap;
+      }
+
+      .game-instruction {
+        margin: 0 0 13px;
+        color: var(--color-muted);
+        font-size: 0.86rem;
+      }
+
+      .world-scene {
+        --world-light: #dce9cf;
+        --world-mid: #a8bf89;
+        --world-deep: #456b24;
+        --world-bright: #c9ef74;
+        position: relative;
+        min-height: 450px;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border: 1px solid #d8e3cf;
+        border-radius: 15px;
+        background:
+          radial-gradient(circle at 18% 19%, rgb(255 255 255 / 84%) 0 2px, transparent 3px),
+          radial-gradient(circle at 81% 17%, rgb(255 255 255 / 76%) 0 2px, transparent 3px),
+          radial-gradient(circle at 42% 12%, rgb(255 255 255 / 72%) 0 1.5px, transparent 3px),
+          linear-gradient(160deg, #f3f7ed 0%, #e8efe2 48%, #e1eadb 100%);
+        transition: background 400ms ease;
+      }
+
+      .world-scene[data-theme="fern"] {
+        --world-light: #e2ecd9;
+        --world-mid: #b7cba1;
+        --world-deep: #55793a;
+        --world-bright: #b8e889;
+        background:
+          radial-gradient(circle at 18% 19%, rgb(255 255 255 / 84%) 0 2px, transparent 3px),
+          radial-gradient(circle at 81% 17%, rgb(255 255 255 / 76%) 0 2px, transparent 3px),
+          radial-gradient(circle at 42% 12%, rgb(255 255 255 / 72%) 0 1.5px, transparent 3px),
+          linear-gradient(160deg, #f3f7f0 0%, #e5eee4 48%, #dbe8df 100%);
+      }
+
+      .world-map {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .island-shadow {
+        fill: rgb(24 37 31 / 12%);
+      }
+
+      .island-top {
+        fill: var(--world-light);
+        stroke: #b7c9a2;
+        stroke-width: 2;
+      }
+
+      .island-side-left {
+        fill: #789c51;
+      }
+
+      .island-side-right {
+        fill: var(--world-deep);
+      }
+
+      .island-path {
+        fill: none;
+        stroke: rgb(255 255 255 / 56%);
+        stroke-linecap: round;
+        stroke-width: 5;
+      }
+
+      .island-contour {
+        fill: none;
+        stroke: rgb(120 156 81 / 28%);
+        stroke-dasharray: 3 10;
+        stroke-linecap: round;
+        stroke-width: 2;
+      }
+
+      .world-arch,
+      .world-grove,
+      .world-bridge-art {
+        opacity: 0;
+        transform: translateY(14px);
+        transform-origin: center;
+        transition: opacity 500ms ease, transform 500ms ease;
+      }
+
+      .world-scene.has-arch .world-arch,
+      .world-scene.has-grove .world-grove,
+      .world-scene.bridge-built .world-bridge-art {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .world-node {
+        position: absolute;
+        z-index: 2;
+        display: grid;
+        width: 70px;
+        height: 78px;
+        justify-items: center;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        transform: translate(-50%, -50%);
+        animation: blueprint-float 3.4s ease-in-out infinite;
+      }
+
+      .world-node:nth-of-type(2n) {
+        animation-delay: -1.2s;
+      }
+
+      .node-education {
+        top: 34%;
+        left: 28%;
+      }
+
+      .node-skill {
+        top: 29%;
+        left: 69%;
+        animation-delay: -0.7s;
+      }
+
+      .node-interest {
+        top: 56%;
+        left: 49%;
+        animation-delay: -1.8s;
+      }
+
+      .node-projects {
+        top: 72%;
+        left: 29%;
+        animation-delay: -2.3s;
+      }
+
+      .node-goals {
+        top: 70%;
+        left: 72%;
+        animation-delay: -0.3s;
+      }
+
+      .node-shell {
+        position: relative;
+        display: grid;
+        width: 60px;
+        height: 60px;
+        place-items: center;
+        border: 1px solid #cfddc2;
+        border-radius: 20px 20px 17px 17px;
+        background: linear-gradient(145deg, #fff, #edf3e6);
+        box-shadow: 0 9px 18px rgb(34 54 42 / 14%);
+        transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+      }
+
+      .node-shell::after {
+        position: absolute;
+        right: -5px;
+        bottom: -5px;
+        width: 13px;
+        height: 13px;
+        border: 2px solid #f8faf5;
+        border-radius: 50%;
+        background: var(--world-bright);
+        content: "";
+      }
+
+      .node-shell svg {
+        width: 33px;
+        height: 33px;
+        fill: none;
+        stroke: var(--world-deep);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.1;
+      }
+
+      .node-mark {
+        position: absolute;
+        top: -4px;
+        right: 0;
+        z-index: 1;
+        display: grid;
+        width: 20px;
+        height: 20px;
+        place-items: center;
+        border: 1px solid #dce7d3;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--color-green-dark);
+        font-size: 0.68rem;
+        font-weight: 700;
+      }
+
+      .world-node:hover .node-shell,
+      .world-node:focus-visible .node-shell {
+        border-color: #91ae6b;
+        box-shadow: 0 12px 24px rgb(34 54 42 / 20%);
+        transform: translateY(-4px) rotate(-4deg);
+      }
+
+      .world-node.is-found .node-shell {
+        border-color: #92ae6d;
+        background: linear-gradient(145deg, #fafff0, #dce9cf);
+      }
+
+      .world-node.is-found .node-mark {
+        background: var(--world-bright);
+      }
+
+      .unlock-spark {
+        position: absolute;
+        top: 48%;
+        left: 50%;
+        z-index: 1;
+        display: grid;
+        width: 74px;
+        height: 74px;
+        place-items: center;
+        border: 1px solid rgb(255 255 255 / 76%);
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, #dff0bd 45%, rgb(201 239 116 / 20%) 73%);
+        color: var(--color-green-dark);
+        font-size: 1.7rem;
+        opacity: 0;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0.65);
+        transition: opacity 500ms ease, transform 500ms ease;
+      }
+
+      .world-scene.has-arch .unlock-spark {
+        opacity: 0.9;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      .fragment-strip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 2px 2px;
+      }
+
+      .fragment-label {
+        margin-right: 4px;
+        color: var(--color-muted);
+        font-size: 0.74rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .fragment-token {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        border: 1px dashed #bdcdb0;
+        border-radius: 50%;
+        color: #afbea2;
+        font-size: 0.78rem;
+        transition: background-color 260ms ease, color 260ms ease, transform 260ms ease;
+      }
+
+      .fragment-token.is-collected {
+        border-style: solid;
+        border-color: #9db581;
+        background: #e9f2da;
+        color: var(--color-green-dark);
+        transform: translateY(-2px) rotate(12deg);
+      }
+
+      .bridge-challenge {
+        margin-top: 20px;
+        padding: 21px;
+        border: 1px solid #dce7d3;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #fbfcf8, #f0f5e9);
+        animation: blueprint-rise 400ms ease both;
+      }
+
+      .bridge-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .bridge-heading h2 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 1.2rem;
+        letter-spacing: -0.035em;
+      }
+
+      .bridge-heading p {
+        margin: 5px 0 0;
+        color: var(--color-muted);
+        font-size: 0.82rem;
+      }
+
+      .bridge-pattern {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #718168;
+        font-size: 0.8rem;
+        white-space: nowrap;
+      }
+
+      .bridge-stage {
+        position: relative;
+        height: 124px;
+        margin-top: 17px;
+        overflow: hidden;
+        border: 1px solid #e0e9d8;
+        border-radius: 11px;
+        background: #fff;
+      }
+
+      .bridge-lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .bridge-link {
+        fill: none;
+        stroke: #a8bf89;
+        stroke-dasharray: 220;
+        stroke-dashoffset: 220;
+        stroke-linecap: round;
+        stroke-width: 4;
+        transition: stroke-dashoffset 500ms ease;
+      }
+
+      .bridge-stage[data-step="1"] .bridge-link-one,
+      .bridge-stage[data-step="2"] .bridge-link-one,
+      .bridge-stage[data-step="2"] .bridge-link-two,
+      .bridge-stage[data-step="3"] .bridge-link {
+        stroke-dashoffset: 0;
+      }
+
+      .bridge-anchor {
+        position: absolute;
+        top: 50%;
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid #c9d8bc;
+        border-radius: 50%;
+        background: #f7faf3;
+        color: var(--color-green-dark);
+        cursor: pointer;
+        font-size: 1.3rem;
+        line-height: 1;
+        transform: translate(-50%, -50%);
+        transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+      }
+
+      .bridge-anchor[data-anchor="circle"] {
+        left: 16.67%;
+      }
+
+      .bridge-anchor[data-anchor="diamond"] {
+        left: 50%;
+      }
+
+      .bridge-anchor[data-anchor="star"] {
+        left: 83.33%;
+      }
+
+      .bridge-anchor:hover,
+      .bridge-anchor.is-connected {
+        background: #e6f1d2;
+        box-shadow: 0 0 0 5px rgb(201 239 116 / 24%);
+        transform: translate(-50%, -50%) scale(1.06);
+      }
+
+      .bridge-status {
+        min-height: 1.4em;
+        margin: 11px 0 0;
+        color: var(--color-green-dark);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .final-screen {
+        display: grid;
+        min-height: 530px;
+        justify-items: center;
+        align-content: center;
+        padding: 32px 22px;
+        text-align: center;
+      }
+
+      .final-world {
+        position: relative;
+        width: min(100%, 560px);
+        height: 275px;
+        overflow: hidden;
+        border: 1px solid #d8e3cf;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at 50% 54%, rgb(201 239 116 / 48%) 0 3rem, transparent 3.1rem),
+          linear-gradient(160deg, #f3f7ed, #e4eddd);
+      }
+
+      .final-world::before,
+      .final-world::after {
+        position: absolute;
+        bottom: 25px;
+        left: 50%;
+        width: 250px;
+        height: 120px;
+        border: 1px solid #a8bf89;
+        border-radius: 50%;
+        content: "";
+        transform: translateX(-50%) rotate(-12deg);
+      }
+
+      .final-world::after {
+        bottom: 41px;
+        width: 200px;
+        height: 95px;
+        border-style: dashed;
+        opacity: 0.7;
+        transform: translateX(-50%) rotate(16deg);
+      }
+
+      .final-orb {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        z-index: 1;
+        display: grid;
+        width: 88px;
+        height: 88px;
+        place-items: center;
+        border: 1px solid #fff;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #fff, #c9ef74);
+        box-shadow: 0 10px 24px rgb(34 54 42 / 15%);
+        color: var(--color-green-dark);
+        font-size: 2rem;
+        transform: translate(-50%, -52%);
+        animation: blueprint-glow 2.8s ease-in-out infinite;
+      }
+
+      .final-spark {
+        position: absolute;
+        color: var(--color-green-dark);
+        font-size: 1.5rem;
+      }
+
+      .final-spark-one {
+        top: 43px;
+        left: 23%;
+      }
+
+      .final-spark-two {
+        top: 55px;
+        right: 22%;
+        color: #91ae6b;
+      }
+
+      .final-kicker {
+        margin: 22px 0 0;
+        color: var(--color-green-dark);
+        font-size: 0.67rem;
+        font-weight: 700;
+        letter-spacing: 0.15em;
+      }
+
+      .final-copy h2 {
+        margin-top: 7px;
+      }
+
+      .final-copy > p {
+        margin-inline: auto;
+      }
+
+      .restart-button {
+        margin-top: 22px;
+      }
+
+      .blueprint-dialog {
+        width: min(520px, calc(100% - 32px));
+        max-height: min(82vh, 680px);
+        padding: 30px;
+        border: 1px solid #dce7d3;
+        border-radius: 16px;
+        background: linear-gradient(145deg, #fff, #f8faf4);
+        color: var(--color-ink);
+        box-shadow: 0 24px 70px rgb(24 37 31 / 22%);
+      }
+
+      .blueprint-dialog::backdrop {
+        background: rgb(24 37 31 / 48%);
+        backdrop-filter: blur(4px);
+      }
+
+      .dialog-close {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid var(--color-line);
+        border-radius: 50%;
+        background: #fff;
+        color: var(--color-ink);
+        cursor: pointer;
+        font-size: 1.25rem;
+      }
+
+      .dialog-kicker {
+        margin: 4px 38px 7px 0;
+        color: var(--color-green-dark);
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .blueprint-dialog h2 {
+        margin: 0 34px 14px 0;
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        letter-spacing: -0.05em;
+        line-height: 1.1;
+      }
+
+      .discovery-body {
+        color: var(--color-muted);
+        font-size: 0.96rem;
+        line-height: 1.8;
+      }
+
+      .discovery-body p {
+        margin: 0 0 12px;
+      }
+
+      .discovery-projects {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .discovery-projects li {
+        padding: 12px 14px;
+        border-left: 3px solid #a8bf89;
+        border-radius: 0 8px 8px 0;
+        background: #f0f4eb;
+      }
+
+      .discovery-projects strong {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 0.9rem;
+      }
+
+      .discovery-projects p {
+        margin: 0;
+        font-size: 0.82rem;
+        line-height: 1.6;
+      }
+
+      .projects-page-link {
+        display: inline-block;
+        margin-top: 13px;
+        color: var(--color-green-dark);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+
+      .collect-button {
+        margin-top: 21px;
+      }
+
+      .collect-button:disabled {
+        border-color: #a8bf89;
+        background: #eaf0e3;
+        color: #456b24;
+        cursor: default;
+        transform: none;
+        box-shadow: none;
+      }
+
+      @keyframes blueprint-float {
+        0%,
+        100% {
+          margin-top: 0;
+        }
+
+        50% {
+          margin-top: -8px;
+        }
+      }
+
+      @keyframes blueprint-rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes blueprint-glow {
+        0%,
+        100% {
+          box-shadow: 0 10px 24px rgb(34 54 42 / 15%), 0 0 0 0 rgb(201 239 116 / 35%);
+        }
+
+        50% {
+          box-shadow: 0 10px 24px rgb(34 54 42 / 15%), 0 0 0 13px rgb(201 239 116 / 0%);
+        }
+      }
+
+      @media (max-width: 760px) {
+        .blueprint-main {
+          padding-block: 38px 62px;
+        }
+
+        .blueprint-wrap {
+          width: min(100% - 40px, 620px);
+        }
+
+        .blueprint-hero {
+          display: block;
+          margin-bottom: 22px;
+        }
+
+        .blueprint-hero-note {
+          margin-top: 12px;
+        }
+
+        .start-screen {
+          grid-template-columns: 1fr;
+          gap: 24px;
+          padding: 24px;
+        }
+
+        .start-preview {
+          min-height: 245px;
+        }
+
+        .world-scene {
+          min-height: 430px;
+          aspect-ratio: auto;
+        }
+
+        .world-node {
+          width: 62px;
+          height: 70px;
+        }
+
+        .node-shell {
+          width: 54px;
+          height: 54px;
+          border-radius: 17px;
+        }
+
+        .node-shell svg {
+          width: 30px;
+          height: 30px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .game-screen {
+          padding: 13px;
+        }
+
+        .game-hud {
+          grid-template-columns: 1fr auto;
+          gap: 10px 14px;
+        }
+
+        .progress-track {
+          grid-column: 1 / -1;
+          grid-row: 2;
+        }
+
+        .fragment-count {
+          font-size: 0.78rem;
+        }
+
+        .world-scene {
+          min-height: 390px;
+        }
+
+        .node-education {
+          left: 24%;
+        }
+
+        .node-skill {
+          left: 76%;
+        }
+
+        .node-interest {
+          left: 50%;
+        }
+
+        .node-projects {
+          left: 25%;
+        }
+
+        .node-goals {
+          left: 75%;
+        }
+
+        .bridge-challenge {
+          padding: 15px;
+        }
+
+        .bridge-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .bridge-anchor {
+          width: 42px;
+          height: 42px;
+        }
+
+        .blueprint-dialog {
+          padding: 25px 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .blueprint-page *,
+        .blueprint-page *::before,
+        .blueprint-page *::after {
+          animation-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+    <script src="js/script.js" defer></script>
+  </head>
+  <body class="blueprint-page">
+    <header class="site-header">
+      <a class="wordmark" href="index.html" aria-label="Sona Mirzalizada, home">
+        <span class="wordmark-mark" aria-hidden="true">✳</span>
+        <span>Sona Mirzalizada</span>
+      </a>
+
+      <button
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="primary-navigation"
+      >
+        <span class="menu-toggle-label">Menu</span>
+        <span class="menu-toggle-icon" aria-hidden="true"></span>
+      </button>
+
+      <nav class="site-nav" id="primary-navigation" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="projects.html">My Projects</a>
+        <a class="nav-link is-current" href="human-blueprint.html" aria-current="page">The Human Blueprint</a>
+      </nav>
+    </header>
+
+    <main class="blueprint-main">
+      <header class="blueprint-hero blueprint-wrap">
+        <div>
+          <p class="eyebrow"><span class="status-dot"></span> A SMALL EXPLORATION GAME</p>
+          <h1>The Human <span>Blueprint</span></h1>
+        </div>
+        <p class="blueprint-hero-note">Explore the quiet places, find what belongs there, and bring the world to life.</p>
+      </header>
+
+      <div class="blueprint-shell blueprint-wrap" id="gameShell">
+        <section class="start-screen" id="startScreen" aria-labelledby="start-title">
+          <div class="start-copy">
+            <span class="scene-tag">An unwritten world</span>
+            <h2 id="start-title">A world is waiting to grow.</h2>
+            <p>Choose its green tone, explore five floating objects, and collect their blueprint fragments. When the fragments are found, connect three anchors to complete the world.</p>
+
+            <fieldset class="world-choice">
+              <legend>Choose a world style</legend>
+              <button class="theme-choice" type="button" data-theme-choice="moss" aria-pressed="true">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                Moss
+              </button>
+              <button class="theme-choice" type="button" data-theme-choice="fern" aria-pressed="false">
+                <span class="theme-swatch theme-swatch--fern" aria-hidden="true"></span>
+                Fern
+              </button>
+            </fieldset>
+
+            <button class="start-button" id="startGame" type="button">
+              Start Game <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <div class="start-preview" aria-hidden="true">
+            <span class="preview-seed">
+              <svg viewBox="0 0 48 48">
+                <path d="M24 37V19m0 11c-8 0-13-5-13-12 8 0 13 4 13 12Zm0-7c0-9 5-14 13-14 0 8-5 14-13 14Z" />
+              </svg>
+            </span>
+          </div>
+        </section>
+
+        <section class="game-screen" id="gameScreen" aria-label="Explore the world" hidden>
+          <div class="game-hud">
+            <div class="progress-copy">
+              <span>World discovered</span>
+              <strong id="discoveryCount">0 / 5</strong>
+            </div>
+            <div
+              class="progress-track"
+              id="progressBar"
+              role="progressbar"
+              aria-label="World discoveries"
+              aria-valuemin="0"
+              aria-valuemax="5"
+              aria-valuenow="0"
+            >
+              <span class="progress-fill" id="progressFill"></span>
+            </div>
+            <span class="fragment-count" id="fragmentCount">0 fragments</span>
+          </div>
+
+          <p class="game-instruction">Click a floating object to discover what it holds. Collect each fragment to grow the island.</p>
+
+          <div class="world-scene" id="worldScene" data-theme="moss">
+            <svg class="world-map" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <ellipse class="island-shadow" cx="500" cy="454" rx="360" ry="48" />
+              <path class="island-side-left" d="M140 230 500 408v55L140 283Z" />
+              <path class="island-side-right" d="m500 408 360-178v53L500 463Z" />
+              <path class="island-top" d="m500 48 360 182-360 178-360-178Z" />
+              <path class="island-contour" d="m247 230 253 127 253-127M312 198l188 94 188-94M382 162l118 59 118-59" />
+              <path class="island-path" d="M304 214c54-20 83 21 128 8 39-12 47-42 91-40 44 2 53 33 104 18" />
+              <g class="world-arch">
+                <ellipse cx="500" cy="248" rx="66" ry="19" fill="rgb(69 107 36 / 16%)" />
+                <path d="M450 252v-47c0-29 22-52 50-52s50 23 50 52v47h-18v-46c0-19-14-34-32-34s-32 15-32 34v46Z" fill="var(--world-deep)" />
+                <path d="M480 249v-43c0-11 9-20 20-20s20 9 20 20v43Z" fill="var(--world-light)" />
+                <circle cx="500" cy="201" r="7" fill="var(--world-bright)" />
+              </g>
+              <g class="world-grove">
+                <path d="M340 270v-42m0 17-17-15m17 24 18-17m-18 25-15-11" fill="none" stroke="var(--world-deep)" stroke-linecap="round" stroke-width="5" />
+                <circle cx="323" cy="229" r="12" fill="var(--world-mid)" />
+                <circle cx="358" cy="229" r="13" fill="var(--world-bright)" />
+                <circle cx="325" cy="252" r="11" fill="var(--world-light)" />
+                <path d="M657 286v-43m0 18-17-14m17 23 18-18m-18 25-14-10" fill="none" stroke="var(--world-deep)" stroke-linecap="round" stroke-width="5" />
+                <circle cx="640" cy="247" r="12" fill="var(--world-bright)" />
+                <circle cx="675" cy="244" r="13" fill="var(--world-mid)" />
+                <circle cx="643" cy="268" r="11" fill="var(--world-light)" />
+              </g>
+              <g class="world-bridge-art">
+                <path d="M382 330c39-43 71-62 118-62s79 19 118 62" fill="none" stroke="var(--world-deep)" stroke-linecap="round" stroke-width="12" />
+                <path d="M382 330c39-43 71-62 118-62s79 19 118 62" fill="none" stroke="var(--world-bright)" stroke-dasharray="3 12" stroke-linecap="round" stroke-width="4" />
+              </g>
+            </svg>
+
+            <button class="world-node node-education" type="button" data-discovery="education" aria-label="Explore the learning beacon">
+              <span class="node-shell">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M9 39h30M14 36V19l10-8 10 8v17M20 36V25h8v11M18 20h.1M30 20h.1" />
+                </svg>
+              </span>
+              <span class="node-mark" aria-hidden="true">?</span>
+            </button>
+
+            <button class="world-node node-skill" type="button" data-discovery="skill" aria-label="Explore the artist's tool">
+              <span class="node-shell">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="m12 34 19-21 7 6-20 20-8 2Z" />
+                  <path d="m28 17 7 6M11 41l2-8M8 14l2 3 4 1-4 2-2 4-2-4-4-2 4-1Z" />
+                </svg>
+              </span>
+              <span class="node-mark" aria-hidden="true">?</span>
+            </button>
+
+            <button class="world-node node-interest" type="button" data-discovery="interest" aria-label="Explore the clay vessel">
+              <span class="node-shell">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M16 13h16m-13 0 2 6c-4 4-6 10-5 17h18c1-7-1-13-5-17l2-6M17 28h14" />
+                  <path d="M20 33c3-2 5-2 8 0" />
+                </svg>
+              </span>
+              <span class="node-mark" aria-hidden="true">?</span>
+            </button>
+
+            <button class="world-node node-projects" type="button" data-discovery="projects" aria-label="Explore the project workshop">
+              <span class="node-shell">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="M10 15h12v10H10zM26 15h12v10H26zM10 29h12v10H10zM26 29h12v10H26z" />
+                  <path d="M16 20h.1M32 20h.1M16 34h.1M32 34h.1" />
+                </svg>
+              </span>
+              <span class="node-mark" aria-hidden="true">?</span>
+            </button>
+
+            <button class="world-node node-goals" type="button" data-discovery="goals" aria-label="Explore the future seed">
+              <span class="node-shell">
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <path d="m24 7 4.5 10 11 1.3-8.2 7.5 2.2 10.8L24 31l-9.5 5.6 2.2-10.8-8.2-7.5 11-1.3Z" />
+                  <path d="M24 31v10m-6 0h12" />
+                </svg>
+              </span>
+              <span class="node-mark" aria-hidden="true">?</span>
+            </button>
+
+            <span class="unlock-spark" aria-hidden="true">✦</span>
+          </div>
+
+          <div class="fragment-strip" aria-label="Collected blueprint fragments">
+            <span class="fragment-label">Fragments</span>
+            <span class="fragment-token" data-fragment="0" role="img" aria-label="Fragment not collected">✦</span>
+            <span class="fragment-token" data-fragment="1" role="img" aria-label="Fragment not collected">✦</span>
+            <span class="fragment-token" data-fragment="2" role="img" aria-label="Fragment not collected">✦</span>
+            <span class="fragment-token" data-fragment="3" role="img" aria-label="Fragment not collected">✦</span>
+            <span class="fragment-token" data-fragment="4" role="img" aria-label="Fragment not collected">✦</span>
+          </div>
+
+          <section class="bridge-challenge" id="bridgeChallenge" aria-labelledby="bridge-title" hidden>
+            <div class="bridge-heading">
+              <div>
+                <h2 id="bridge-title">Connect the anchors</h2>
+                <p>Follow the pattern, then the bridge will appear.</p>
+              </div>
+              <div class="bridge-pattern" aria-label="Circle, diamond, star">
+                <span aria-hidden="true">○</span>
+                <span aria-hidden="true">→</span>
+                <span aria-hidden="true">◇</span>
+                <span aria-hidden="true">→</span>
+                <span aria-hidden="true">✦</span>
+              </div>
+            </div>
+            <div class="bridge-stage" id="bridgeStage" data-step="0">
+              <svg class="bridge-lines" viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">
+                <path class="bridge-link bridge-link-one" d="M100 70H300" />
+                <path class="bridge-link bridge-link-two" d="M300 70H500" />
+              </svg>
+              <button class="bridge-anchor" type="button" data-anchor="circle" aria-label="Connect the circle anchor first">○</button>
+              <button class="bridge-anchor" type="button" data-anchor="diamond" aria-label="Connect the diamond anchor second">◇</button>
+              <button class="bridge-anchor" type="button" data-anchor="star" aria-label="Connect the star anchor third">✦</button>
+            </div>
+            <p class="bridge-status" id="bridgeStatus" aria-live="polite">Start with the round anchor.</p>
+          </section>
+        </section>
+
+        <section class="final-screen" id="finalScreen" aria-labelledby="final-title" hidden>
+          <div class="final-world" aria-hidden="true">
+            <span class="final-spark final-spark-one">✳</span>
+            <span class="final-spark final-spark-two">✦</span>
+            <span class="final-orb">✦</span>
+          </div>
+          <div class="final-copy">
+            <p class="final-kicker">BLUEPRINT ASSEMBLED</p>
+            <h2 id="final-title">Your world is complete.</h2>
+            <p>You discovered every fragment and connected the bridge. The world is whole.</p>
+            <button class="restart-button" id="restartGame" type="button">Play again</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="blueprint-dialog" id="discoveryDialog" aria-labelledby="dialogTitle">
+      <form method="dialog">
+        <button class="dialog-close" aria-label="Close discovery">×</button>
+      </form>
+      <p class="dialog-kicker">A discovery</p>
+      <h2 id="dialogTitle"></h2>
+      <div class="discovery-body" id="discoveryBody"></div>
+      <button class="collect-button" id="collectFragment" type="button">Collect blueprint fragment</button>
+    </dialog>
+
+    <footer class="site-footer">
+      <div class="footer-main page-wrap">
+        <a class="footer-brand" href="index.html" aria-label="Sona Mirzalizada portfolio home">
+          <span class="footer-brand-mark" aria-hidden="true">✳</span>
+          <span class="footer-brand-copy">
+            <strong>Sona Mirzalizada</strong>
+            <span>Personal portfolio · SITE 1101</span>
+          </span>
+        </a>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <span class="footer-label">Explore</span>
+          <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="about.html">About</a>
+            <a href="projects.html">Projects</a>
+          </div>
+        </nav>
+
+        <a
+          class="footer-github"
+          href="https://github.com/SonaMirzalizada/SonaMirzalizada.github.io.git"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Open Sona Mirzalizada's GitHub repository in a new tab"
+        >
+          <svg
+            class="github-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              fill="currentColor"
+              d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.23-1.62-1.23-1.62-1.01-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.76 2.45 4.12 1.73.1-.73.39-1.23.7-1.52-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.14a10.64 10.64 0 0 1 5.57 0c2.12-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.51.4.35.75 1.03.75 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"
+            />
+          </svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+      <div class="footer-bottom page-wrap">
+        <p>© <span data-current-year></span> Sona Mirzalizada. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const projectInfo = [
+          {
+            title: "Project #1 - Logic Gates",
+            description: "We created NOT, AND, OR and NOR gates."
+          },
+          {
+            title: "Project #2 - Hour of Code",
+            description: "We introduced young students to basic coding concepts and showed them how to create their own games."
+          },
+          {
+            title: "Project #3 - Robotics",
+            description: "We built and programmed a robot that uses sensors to detect and follow a black line on the ground."
+          }
+        ];
+
+        const discoveries = {
+          education: {
+            title: "Background & Education",
+            text: "I am a SITE'30 student."
+          },
+          skill: {
+            title: "Digital art",
+            text: "I make digital art .⋆❀°"
+          },
+          interest: {
+            title: "Clay crafting",
+            text: "I like clay crafting 𐔌՞. .՞𐦯"
+          },
+          projects: {
+            title: "Projects",
+            projects: projectInfo
+          },
+          goals: {
+            title: "Goals & Future Plans",
+            text: "Always take advantage of new opportunities ⋆˙⟡"
+          }
+        };
+
+        const startScreen = document.querySelector("#startScreen");
+        const gameScreen = document.querySelector("#gameScreen");
+        const finalScreen = document.querySelector("#finalScreen");
+        const worldScene = document.querySelector("#worldScene");
+        const startButton = document.querySelector("#startGame");
+        const restartButton = document.querySelector("#restartGame");
+        const progressBar = document.querySelector("#progressBar");
+        const progressFill = document.querySelector("#progressFill");
+        const discoveryCount = document.querySelector("#discoveryCount");
+        const fragmentCount = document.querySelector("#fragmentCount");
+        const fragmentTokens = [...document.querySelectorAll(".fragment-token")];
+        const discoveryDialog = document.querySelector("#discoveryDialog");
+        const dialogTitle = document.querySelector("#dialogTitle");
+        const discoveryBody = document.querySelector("#discoveryBody");
+        const collectButton = document.querySelector("#collectFragment");
+        const bridgeChallenge = document.querySelector("#bridgeChallenge");
+        const bridgeStage = document.querySelector("#bridgeStage");
+        const bridgeStatus = document.querySelector("#bridgeStatus");
+        const worldNodes = [...document.querySelectorAll(".world-node")];
+        const bridgeOrder = ["circle", "diamond", "star"];
+        const foundDiscoveries = new Set();
+        let currentDiscovery = null;
+        let bridgeStep = 0;
+        let selectedTheme = "moss";
+
+        const addParagraph = (container, text) => {
+          const paragraph = document.createElement("p");
+          paragraph.textContent = text;
+          container.append(paragraph);
+        };
+
+        const renderDiscovery = (key) => {
+          const discovery = discoveries[key];
+          currentDiscovery = key;
+          dialogTitle.textContent = discovery.title;
+          discoveryBody.replaceChildren();
+
+          if (discovery.projects) {
+            const list = document.createElement("ul");
+            list.className = "discovery-projects";
+
+            discovery.projects.forEach((project) => {
+              const item = document.createElement("li");
+              const title = document.createElement("strong");
+              const description = document.createElement("p");
+              title.textContent = project.title;
+              description.textContent = project.description;
+              item.append(title, description);
+              list.append(item);
+            });
+
+            discoveryBody.append(list);
+
+            const projectLink = document.createElement("a");
+            projectLink.className = "projects-page-link";
+            projectLink.href = "projects.html";
+            projectLink.textContent = "Visit My Projects";
+            discoveryBody.append(projectLink);
+          } else {
+            addParagraph(discoveryBody, discovery.text);
+          }
+
+          const alreadyFound = foundDiscoveries.has(key);
+          collectButton.disabled = alreadyFound;
+          collectButton.textContent = alreadyFound
+            ? "Fragment collected"
+            : "Collect blueprint fragment";
+
+          if (!discoveryDialog.open) {
+            discoveryDialog.showModal();
+          }
+        };
+
+        const updateProgress = () => {
+          const count = foundDiscoveries.size;
+          const percent = Math.round((count / Object.keys(discoveries).length) * 100);
+          discoveryCount.textContent = `${count} / ${Object.keys(discoveries).length}`;
+          fragmentCount.textContent = `${count} ${count === 1 ? "fragment" : "fragments"}`;
+          progressFill.style.width = `${percent}%`;
+          progressBar.setAttribute("aria-valuenow", String(count));
+          progressBar.setAttribute("aria-valuetext", `${count} of 5 discoveries`);
+
+          fragmentTokens.forEach((token, index) => {
+            const isCollected = index < count;
+            token.classList.toggle("is-collected", isCollected);
+            token.setAttribute(
+              "aria-label",
+              isCollected ? `Fragment ${index + 1} collected` : "Fragment not collected"
+            );
+          });
+
+          worldNodes.forEach((node) => {
+            const isFound = foundDiscoveries.has(node.dataset.discovery);
+            node.classList.toggle("is-found", isFound);
+            node.querySelector(".node-mark").textContent = isFound ? "✓" : "?";
+          });
+
+          worldScene.classList.toggle("has-arch", count >= 2);
+          worldScene.classList.toggle("has-grove", count >= 4);
+          bridgeChallenge.hidden = count < Object.keys(discoveries).length;
+        };
+
+        document.querySelectorAll(".theme-choice").forEach((button) => {
+          button.addEventListener("click", () => {
+            selectedTheme = button.dataset.themeChoice;
+            worldScene.dataset.theme = selectedTheme;
+
+            document.querySelectorAll(".theme-choice").forEach((choice) => {
+              choice.setAttribute("aria-pressed", String(choice === button));
+            });
+          });
+        });
+
+        startButton.addEventListener("click", () => {
+          startScreen.hidden = true;
+          gameScreen.hidden = false;
+          worldScene.dataset.theme = selectedTheme;
+          updateProgress();
+        });
+
+        worldNodes.forEach((node) => {
+          node.addEventListener("click", () => {
+            renderDiscovery(node.dataset.discovery);
+          });
+        });
+
+        collectButton.addEventListener("click", () => {
+          if (!currentDiscovery || foundDiscoveries.has(currentDiscovery)) {
+            return;
+          }
+
+          foundDiscoveries.add(currentDiscovery);
+          updateProgress();
+          discoveryDialog.close();
+        });
+
+        discoveryDialog.addEventListener("click", (event) => {
+          if (event.target === discoveryDialog) {
+            discoveryDialog.close();
+          }
+        });
+
+        const updateBridge = () => {
+          bridgeStage.dataset.step = String(bridgeStep);
+          document.querySelectorAll(".bridge-anchor").forEach((anchor) => {
+            const orderIndex = bridgeOrder.indexOf(anchor.dataset.anchor);
+            anchor.classList.toggle("is-connected", orderIndex < bridgeStep);
+          });
+        };
+
+        document.querySelectorAll(".bridge-anchor").forEach((anchor) => {
+          anchor.addEventListener("click", () => {
+            if (anchor.dataset.anchor !== bridgeOrder[bridgeStep]) {
+              bridgeStep = 0;
+              updateBridge();
+              bridgeStatus.textContent = "The link slipped. Start again with the round anchor.";
+              return;
+            }
+
+            bridgeStep += 1;
+            updateBridge();
+
+            if (bridgeStep === bridgeOrder.length) {
+              bridgeStatus.textContent = "The bridge is connected.";
+              worldScene.classList.add("bridge-built");
+              window.setTimeout(() => {
+                gameScreen.hidden = true;
+                finalScreen.hidden = false;
+              }, 700);
+            } else {
+              bridgeStatus.textContent = "Anchor connected. Follow the next mark.";
+            }
+          });
+        });
+
+        restartButton.addEventListener("click", () => {
+          foundDiscoveries.clear();
+          bridgeStep = 0;
+          currentDiscovery = null;
+          worldScene.classList.remove("has-arch", "has-grove", "bridge-built");
+          worldScene.dataset.theme = selectedTheme;
+          bridgeStatus.textContent = "Start with the round anchor.";
+          updateBridge();
+          updateProgress();
+          finalScreen.hidden = true;
+          gameScreen.hidden = true;
+          startScreen.hidden = false;
+        });
+      })();
+    </script>
+  </body>
+</html>
