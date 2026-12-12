@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="700" viewBox="0 0 640 700" role="img" aria-labelledby="title description">
+  <title id="title">Profile photo placeholder</title>
+  <desc id="description">Replace this illustration with your own profile photo.</desc>
+  <rect width="640" height="700" fill="#e9efe1"/>
+  <circle cx="320" cy="254" r="112" fill="#c4d2b7"/>
+  <path d="M112 690c17-151 92-230 208-230s191 79 208 230" fill="#c4d2b7"/>
+  <circle cx="320" cy="254" r="76" fill="#f7f8f3"/>
+  <path d="M188 690c13-96 54-150 132-150s119 54 132 150" fill="#f7f8f3"/>
+  <text x="320" y="648" fill="#456b24" font-family="Arial, sans-serif" font-size="24" text-anchor="middle">YOUR PHOTO GOES HERE</text>
+</svg>
